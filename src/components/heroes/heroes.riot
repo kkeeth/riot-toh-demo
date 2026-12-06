@@ -1,0 +1,152 @@
+<heroes>
+  <h2>My Heroes</h2>
+
+  <div>
+    <label for="new-hero">Hero name: </label>
+    <input id="new-hero" />
+    <button type="button" class="add-button" onclick={ add }>Add hero</button>
+  </div>
+
+  <ul class="heroes">
+    <li each={ hero in heroes }>
+      <a href={`/hero-detail/${hero.id}`}>
+        <span class="badge">{ hero.id }</span>
+        <span class="name">{ hero.name }</span>
+      </a>
+      <button
+        type="button"
+        class="delete"
+        title="delete hero"
+        onclick={ () => remove(hero) }
+      >x</button>
+    </li>
+  </ul>
+
+  <script>
+    import heroService from '@services/hero.service';
+
+    export default {
+      heroes: [],
+      onBeforeMount() {
+        heroService.on('heroesUpdated', this.handleHeroesUpdated);
+        heroService.getHeroes();
+      },
+      onBeforeUnmount() {
+        heroService.off('heroesUpdated', this.handleHeroesUpdated);
+      },
+      handleHeroesUpdated(heroes) {
+        this.heroes = heroes;
+        this.update();
+      },
+      async add() {
+        const input = this.$('#new-hero');
+        const name = input.value.trim();
+        input.value = '';
+        if (!name) return;
+
+        const hero = await heroService.addHero({ name });
+        if (hero) {
+          this.heroes.push(hero);
+          this.update();
+        }
+      },
+      async remove(hero) {
+        this.heroes = this.heroes.filter((h) => h !== hero);
+        this.update();
+        await heroService.deleteHero(hero.id);
+      },
+    }
+  </script>
+
+  <style>
+    /* HeroesComponent's private CSS styles */
+    .heroes {
+      margin: 0 0 2em 0;
+      list-style-type: none;
+      padding: 0;
+      width: 15em;
+    }
+    .heroes li {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .heroes li:hover {
+      left: .1em;
+    }
+
+    .heroes a {
+      color: #333;
+      text-decoration: none;
+      background-color: #EEE;
+      margin: .5em;
+      padding: .3em 0;
+      height: 1.6em;
+      border-radius: 4px;
+      display: block;
+      width: 100%;
+    }
+
+    .heroes a:hover {
+      color: #2c3a41;
+      background-color: #e6e6e6;
+    }
+
+    .heroes a:active {
+      background-color: #525252;
+      color: #fafafa;
+    }
+
+    .heroes .badge {
+      display: inline-block;
+      font-size: small;
+      color: white;
+      padding: 0.8em 0.7em 0 0.7em;
+      background-color: #405061;
+      line-height: 1em;
+      position: relative;
+      left: -1px;
+      top: -4px;
+      height: 1.8em;
+      min-width: 16px;
+      text-align: right;
+      margin-right: .8em;
+      border-radius: 4px 0 0 4px;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      padding: .5rem;
+      margin: 1rem 0;
+      box-sizing: border-box;
+    }
+
+    .add-button {
+      padding: .5rem 1.5rem;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .add-button:hover {
+      color: white;
+      background-color: #42545C;
+    }
+
+    button.delete {
+      position: absolute;
+      left: 210px;
+      top: 5px;
+      background-color: white;
+      color: #525252;
+      font-size: 1.1rem;
+      margin: 0;
+      padding: 1px 10px 3px 10px;
+    }
+
+    button.delete:hover {
+      background-color: #525252;
+      color: white;
+    }
+  </style>
+</heroes>

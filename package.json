@@ -2,14 +2,12 @@
   "name": "riot-toh-demo",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "NODE_OPTIONS=\"--loader @riotjs/register\" c8 mocha --require jsdom-global/register src/**/*.spec.js",
-    "cov": "c8 report --reporter=text-lcov",
-    "cov-html": "c8 report --reporter=html",
-    "build": "webpack --mode production",
-    "prepublishOnly": "npm test",
-    "start": "webpack serve --mode development --hot --port 3000"
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "server": "json-server --watch db.json"
   },
   "repository": {
     "type": "git",
@@ -29,28 +27,24 @@
   },
   "homepage": "https://github.com/kkeeth/riot-toh-demo#readme",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "devDependencies": {
-    "@riotjs/compiler": "^9.0.6",
-    "@riotjs/register": "^9.0.0",
-    "@riotjs/webpack-loader": "^9.0.1",
-    "c8": "^8.0.1",
-    "chai": "^4.3.10",
-    "css-loader": "^6.8.1",
-    "html-webpack-plugin": "^5.5.3",
-    "jsdom": "^23.0.1",
-    "jsdom-global": "^3.0.2",
-    "mini-css-extract-plugin": "^2.7.6",
-    "mocha": "^10.2.0",
-    "prettier": "^3.3.2",
-    "webpack": "^5.89.0",
-    "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^4.15.1"
+    "@riotjs/compiler": "^10.0.5",
+    "@riotjs/register": "^10.0.0",
+    "jsdom": "^31.0.1",
+    "json-server": "^0.17.4",
+    "prettier": "^3.10.1",
+    "rollup-plugin-riot": "^10.1.0",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
   },
   "dependencies": {
-    "@riotjs/hot-reload": "^9.0.1",
-    "@riotjs/lazy": "^9.0.0",
+    "@riotjs/hot-reload": "^10.0.1",
+    "@riotjs/lazy": "^10.0.0",
     "@riotjs/observable": "^4.1.1",
-    "@riotjs/route": "^9.1.2",
-    "riot": "^9.1.1"
+    "@riotjs/route": "^10.0.0",
+    "riot": "^10.1.7"
   }
 }

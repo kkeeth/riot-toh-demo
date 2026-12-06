@@ -6,17 +6,28 @@
     </a>
   </div>
 
+  <hero-search />
+
   <script>
-    import heroService from "@/services/hero.service";
+    import heroService from '@services/hero.service';
+    import HeroSearch from '@components/hero-search/hero-search.riot';
 
     export default {
+      components: {
+        HeroSearch,
+      },
       heroes: [],
       onBeforeMount() {
-        heroService.on('heroesUpdated', (heroes) => {
-          this.heroes = heroes.slice(1, 5);
-        });
+        heroService.on('heroesUpdated', this.handleHeroesUpdated);
         heroService.getHeroes();
-      }
+      },
+      onBeforeUnmount() {
+        heroService.off('heroesUpdated', this.handleHeroesUpdated);
+      },
+      handleHeroesUpdated(heroes) {
+        this.heroes = heroes.slice(1, 5);
+        this.update();
+      },
     }
   </script>
   <style>
@@ -40,7 +51,7 @@
       align-items: flex-start;
     }
 
-    a {
+    .heroes-menu a {
       background-color: #3f525c;
       border-radius: 2px;
       padding: 1rem;
@@ -61,13 +72,13 @@
     }
 
     @media (min-width: 600px) {
-      a {
+      .heroes-menu a {
         width: 18%;
         box-sizing: content-box;
       }
     }
 
-    a:hover {
+    .heroes-menu a:hover {
       background-color: #000;
     }
   </style>
