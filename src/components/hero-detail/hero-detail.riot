@@ -15,19 +15,24 @@
       />
     </div>
     <button type="button" onclick={ goBack }>go back</button>
+    <button type="button" onclick={ save }>save</button>
   </div>
 
   <script>
-    import heroService from '@/services/hero.service';
+    import heroService from '@services/hero.service';
 
     export default {
       selectedHero: {},
       onBeforeMount(props) {
-        heroService.on('getHero', (hero) => {
-          this.selectedHero = hero;
-        })
-
+        heroService.on('getHero', this.handleGetHero);
         heroService.getHero(Number(props.id));
+      },
+      onBeforeUnmount() {
+        heroService.off('getHero', this.handleGetHero);
+      },
+      handleGetHero(hero) {
+        this.selectedHero = hero;
+        this.update();
       },
       handleInput(e) {
         this.selectedHero.name = e.target.value;
@@ -35,7 +40,11 @@
       },
       goBack() {
         history.back();
-      }
+      },
+      async save() {
+        await heroService.updateHero(this.selectedHero);
+        this.goBack();
+      },
     };
   </script>
   <style>

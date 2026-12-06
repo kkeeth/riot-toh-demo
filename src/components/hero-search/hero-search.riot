@@ -1,0 +1,97 @@
+<hero-search>
+  <div id="search-component">
+    <label for="search-box">Hero Search</label>
+    <input id="search-box" oninput={ handleInput } />
+
+    <ul class="search-result">
+      <li each={ hero in heroes }>
+        <a href={ `/hero-detail/${hero.id}` }>
+          { hero.name }
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    import heroService from '@services/hero.service';
+
+    export default {
+      heroes: [],
+      timerId: null,
+      lastTerm: '',
+      controller: null,
+      onBeforeMount() {
+        heroService.on('heroesSearched', this.handleHeroesSearched);
+      },
+      onBeforeUnmount() {
+        heroService.off('heroesSearched', this.handleHeroesSearched);
+        clearTimeout(this.timerId);
+        this.controller?.abort();
+      },
+      handleHeroesSearched(heroes) {
+        this.heroes = heroes;
+        this.update();
+      },
+      handleInput(e) {
+        const term = e.target.value;
+        // 前回の入力から 300ms 経つまで待つ
+        clearTimeout(this.timerId);
+        this.timerId = setTimeout(() => this.search(term), 300);
+      },
+      search(term) {
+        // 検索語が前回と同じであれば何もしない
+        if (term === this.lastTerm) return;
+        this.lastTerm = term;
+
+        // 実行中のリクエストがあれば中断して，新しい検索を開始する
+        this.controller?.abort();
+        this.controller = new AbortController();
+        heroService.searchHeroes(term, this.controller.signal);
+      },
+    };
+  </script>
+
+  <style>
+    /* HeroSearch private styles */
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 1.2rem;
+      margin-top: 1rem;
+      margin-bottom: .5rem;
+    }
+    input {
+      padding: .5rem;
+      width: 100%;
+      max-width: 600px;
+      box-sizing: border-box;
+      display: block;
+    }
+    input:focus {
+      outline: #336699 auto 1px;
+    }
+    li {
+      list-style-type: none;
+    }
+    .search-result li a {
+      border-bottom: 1px solid gray;
+      border-left: 1px solid gray;
+      border-right: 1px solid gray;
+      display: inline-block;
+      width: 100%;
+      max-width: 600px;
+      padding: .5rem;
+      box-sizing: border-box;
+      text-decoration: none;
+      color: black;
+    }
+    .search-result li a:hover {
+      background-color: #435A60;
+      color: white;
+    }
+    ul.search-result {
+      margin-top: 0;
+      padding-left: 0;
+    }
+  </style>
+</hero-search>
